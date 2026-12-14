@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>رفيق الصلاة والأذان</title>
+  <style>
+    :root {
+      --bg: #0b1320;
+      --card: #131f33;
+      --card-2: #192942;
+      --gold: #e5b84b;
+      --gold-soft: rgba(229, 184, 75, 0.16);
+      --green: #2ecc71;
+      --text: #f3f6fb;
+      --muted: #93a4bf;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #162742 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 36px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 16px;
+    }
+
+    .title-box h1 {
+      font-size: 18px;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+
+    .title-box p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .hero-countdown {
+      background: linear-gradient(135deg, #1b3152 0%, #101d30 100%);
+      border: 1px solid rgba(229, 184, 75, 0.35);
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .next-badge {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .next-name {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .countdown-timer {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #0b1320;
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .prayers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prayer-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: border-color 0.2s;
+    }
+
+    .prayer-item.active {
+      border-color: var(--gold);
+      background: rgba(229, 184, 75, 0.08);
+    }
+
+    .prayer-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .prayer-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--card-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .prayer-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .prayer-time {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      margin-left: 10px;
+    }
+
+    .check-btn {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .check-btn.done {
+      background: rgba(46, 204, 113, 0.18);
+      color: var(--green);
+      border-color: rgba(46, 204, 113, 0.45);
+    }
+
+    .quiz-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .quiz-q {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .quiz-opt {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 11px;
+      text-align: right;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .quiz-opt.correct {
+      background: rgba(46, 204, 113, 0.2);
+      border-color: var(--green);
+      color: #b8f7d0;
+    }
+
+    .quiz-opt.wrong {
+      background: rgba(231, 76, 60, 0.2);
+      border-color: #e74c3c;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1f3352;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      transition: transform 0.25s ease;
+      z-index: 99;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title-box">
+        <h1>رفيق الصلاة والأذان</h1>
+        <p id="todayDate">جاري تحميل التاريخ...</p>
+      </div>
+      <select id="citySelect" aria-label="اختر المدينة">
+        <option value="amarah">العمارة، العراق</option>
+        <option value="baghdad">بغداد، العراق</option>
+        <option value="basra">البصرة، العراق</option>
+        <option value="najaf">النجف، العراق</option>
+        <option value="karbala">كربلاء، العراق</option>
+        <option value="mosul">الموصل، العراق</option>
+        <option value="erbil">أربيل، العراق</option>
+        <option value="makkah">مكة المكرمة</option>
+      </select>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-val" id="pointsVal">0</div>
+        <div class="stat-lbl">النقاط المكتسبة</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="levelVal">المستوى 1</div>
+        <div class="stat-lbl" id="rankTitle">مواظب مبتدئ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="streakVal">0 يوم</div>
+        <div class="stat-lbl">سلسلة الالتزام</div>
+      </div>
+    </div>
+
+    <div class="hero-countdown">
+      <div class="next-badge" id="nextPrayerLabel">الصلاة القادمة</div>
+      <div class="next-name" id="nextPrayerName">--</div>
+      <div class="countdown-timer" id="countdownTimer">00:00:00</div>
+      <div style="font-size: 12px; color: var(--muted);" id="methodLabel">طريقة الحساب: الهيئة العامة للمساحة</div>
+      <div class="hero-actions">
+        <button class="btn btn-gold" id="testAdhanBtn">🔊 تجربة نغمة الأذان</button>
+        <button class="btn btn-outline" id="toggleMethodBtn">تغيير المذهب/الحساب</button>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>أوقات الصلاة اليوم (اضغط للتسجيل +25 نقطة)</span>
+    </div>
+    <div class="prayers-list" id="prayersList"></div>
+
+    <div class="section-title">
+      <span>تحدي المعلومات (+50 نقطة)</span>
+      <button class="btn btn-outline" id="nextQuizBtn" style="padding: 4px 10px; font-size: 11px;">سؤال آخر</button>
+    </div>
+    <div class="quiz-box">
+      <div class="quiz-q" id="quizQuestion"></div>
+      <div class="quiz-options" id="quizOptions"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CITIES = {
+      amarah: { name: "العمارة", lat: 31.8356, lng: 47.1448, tz: 3 },
+      baghdad: { name: "بغداد", lat: 33.3152, lng: 44.3661, tz: 3 },
+      basra: { name: "البصرة", lat: 30.5085, lng: 47.7804, tz: 3 },
+      najaf: { name: "النجف", lat: 32.0259, lng: 44.3462, tz: 3 },
+      karbala: { name: "كربلاء", lat: 32.6160, lng: 44.0249, tz: 3 },
+      mosul: { name: "الموصل", lat: 36.3489, lng: 43.1577, tz: 3 },
+      erbil: { name: "أربيل", lat: 36.1911, lng: 44.0092, tz: 3 },
+      makkah: { name: "مكة المكرمة", lat: 21.4225, lng: 39.8262, tz: 3 }
+    };
+
+    const METHODS = [
+      { id: "iraq", name: "الهيئة العامة للمساحة (العراق)", fajrAngle: 18.0, ishaAngle: 17.5, maghribOffset: 0 },
+      { id: "jafari", name: "المذهب الجعفري (أهل البيت)", fajrAngle: 16.0, ishaAngle: 14.0, maghribOffset: 14 },
+      { id: "makkah", name: "تقويم أم القرى", fajrAngle: 18.5, ishaAngle: 18.5, maghribOffset: 0 }
+    ];
+
+    const QUIZ_BANK = [
+      {
+        q: "كم عدد الصلوات المفروضة في اليوم والليلة؟",
+        opts: ["ثلاث صلوات", "خمس صلوات", "سبع صلوات"],
+        ans: 1
+      },
+      {
+        q: "ما هي الصلاة الوسطى التي ورد ذكرها في القرآن الكريم؟",
+        opts: ["صلاة العصر", "صلاة الفجر", "صلاة العشاء"],
+        ans: 0
+      },
+      {
+        q: "من هو أول مؤذن في الإسلام؟",
+        opts: ["سلمان الفارسي", "بلال بن رباح", "أبو ذر الغفاري"],
+        ans: 1
+      },
+      {
+        q: "كم عدد ركعات صلاة المغرب؟",
+        opts: ["ركعتان", "ثلاث ركعات", "أربع ركعات"],
+        ans: 1
+      },
+      {
+        q: "ما اسم السورة التي تُقرأ في كل ركعة من الصلاة؟",
+        opts: ["سورة الإخلاص", "سورة الفاتحة", "سورة الكوثر"],
+        ans: 1
+      }
+    ];
+
+    let state = JSON.parse(localStorage.getItem("prayer_game_v1") || "{}");
+    if (!state.city) state.city = "amarah";
+    if (typeof state.methodIdx !== "number") state.methodIdx = 0;
+    if (typeof state.points !== "number") state.points = 0;
+    if (typeof state.streak !== "number") state.streak = 1;
+    if (!state.completed) state.completed = {};
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    if (!state.completed[todayKey]) state.completed[todayKey] = {};
+
+    function saveState() {
+      localStorage.setItem("prayer_game_v1", JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    function calcPrayerTimes(date, lat, lng, tz, method) {
+      const rad = Math.PI / 180;
+      const deg = 180 / Math.PI;
+
+      const start = new Date(date.getFullYear(), 0, 0);
+      const diff = date - start;
+      const dayOfYear = Math.floor(diff / 86400000);
+
+      const g = (360 / 365.25) * dayOfYear;
+      const decl = 23.44 * Math.sin((g - 81) * rad);
+      const eqTime =
+        9.87 * Math.sin(2 * (g - 81) * rad) -
+        7.53 * Math.cos((g - 81) * rad) -
+        1.5 * Math.sin((g - 81) * rad);
+
+      const solarNoon = 12 + tz - lng / 15 - eqTime / 60;
+
+      function hourAngle(angle) {
+        const cosH =
+          (Math.sin(angle * rad) - Math.sin(lat * rad) * Math.sin(decl * rad)) /
+          (Math.cos(lat * rad) * Math.cos(decl * rad));
+        if (cosH > 1 || cosH < -1) return 6;
+        return (Math.acos(cosH) * deg) / 15;
+      }
+
+      const sunriseH = hourAngle(-0.833);
+      const fajrH = hourAngle(-method.fajrAngle);
+      const ishaH = hourAngle(-method.ishaAngle);
+
+      const asrTarget = Math.atan(1 / (1 + Math.tan(Math.abs(lat - decl) * rad))) * deg;
+      const asrH = hourAngle(asrTarget);
+
+      return {
+        fajr: solarNoon - fajrH,
+        sunrise: solarNoon - sunriseH,
+        dhuhr: solarNoon + 0.03,
+        asr: solarNoon + asrH,
+        maghrib: solarNoon + sunriseH + method.maghribOffset / 60,
+        isha: solarNoon + ishaH
+      };
+    }
+
+    function formatTime12(hoursFloat) {
+      let totalMins = Math.round(hoursFloat * 60);
+      totalMins = ((totalMins % 1440) + 1440) % 1440;
+      let h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      const period = h >= 12 ? "م" : "ص
